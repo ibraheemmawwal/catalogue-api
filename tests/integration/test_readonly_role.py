@@ -41,6 +41,8 @@ READABLE = (
     "series",
     "book_series",
     "book_sources",
+    "series_sources",
+    "book_series_sources",
     "ingestion_runs",
 )
 

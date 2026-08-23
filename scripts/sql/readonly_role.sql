@@ -37,6 +37,13 @@ GRANT SELECT ON
     series,
     book_series,
     book_sources,
+    -- The series counterparts of book_sources: who named a series, and who
+    -- placed a book in one. Granted for the same reason book_sources is —
+    -- provenance is the thing this catalogue is for, and an agent that could
+    -- ask which source claimed a book but not which claimed its series
+    -- position could only answer half the question.
+    series_sources,
+    book_series_sources,
     ingestion_runs
 TO catalogue_readonly;
 

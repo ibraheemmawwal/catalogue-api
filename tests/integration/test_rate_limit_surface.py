@@ -31,9 +31,18 @@ def limited_app(database_url: str, **overrides: Any) -> Any:
     settings = Settings(  # type: ignore[call-arg]
         database_url=database_url.replace("+asyncpg", ""),
         rate_limit_enabled=True,
-        rate_limit_per_minute=60,
+        # One token a minute, so the bucket cannot refill mid-test.
+        #
+        # At 60/minute a token returns every second, and these tests assert
+        # that the request after the burst is refused. On a loaded machine the
+        # requests themselves take longer than the refill, so the refusal never
+        # comes and the test fails for a reason that has nothing to do with the
+        # limiter — observed here when an unrelated job made the suite run 19
+        # times slower than usual. The burst is what each test is about; the
+        # rate only has to be slow enough to stay out of the way.
+        rate_limit_per_minute=1,
         rate_limit_burst=3,
-        mcp_rate_limit_per_minute=60,
+        mcp_rate_limit_per_minute=1,
         mcp_rate_limit_burst=2,
         # The peer address, so the test client is the whole identity.
         rate_limit_trusted_proxies=0,

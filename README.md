@@ -1,7 +1,7 @@
 # catalogue-api
 
-**Live:** [https://book-catalogue-27035467540.europe-west2.run.app/docs](https://book-catalogue-27035467540.europe-west2.run.app/docs)
-**MCP endpoint:** `https://book-catalogue-27035467540.europe-west2.run.app/mcp`
+**Status:** the public demo is offline. To try the API, [run it locally](#running-it)
+or [deploy your own](#deploying-your-own).
 
 A read-only API over the book catalogue built by
 [`book-data-pipeline`](https://github.com/ibraheemmawwal/book-data-pipeline).
@@ -26,17 +26,16 @@ mcp_servers = [
     {
         "type": "url",
         "name": "book-catalogue",
-        "url": "https://book-catalogue-27035467540.europe-west2.run.app/mcp",
+        "url": "https://YOUR-HOST/mcp",
     }
 ]
 tools = [{"type": "mcp_toolset", "mcp_server_name": "book-catalogue"}]
 ```
 
-No credential — attach it and ask.
+Replace `YOUR-HOST` with your own deployment. No credential — attach it and ask.
 
-The service scales to zero and the database suspends when idle, so the first
-request after a quiet spell takes a few seconds. Subsequent ones are fast. That
-is the free tier working as intended, not a fault.
+On a free tier that scales to zero, with a database that suspends when idle, the
+first request after a quiet spell takes a few seconds. Subsequent ones are fast.
 
 | Tool | Answers |
 |---|---|
@@ -49,7 +48,7 @@ is the free tier working as intended, not a fault.
 | `describe_schema` | "What can I query?" |
 | `run_sql` | "How many books per decade?" — anything the tools above cannot express |
 
-A real answer from the live service:
+A real answer, recorded while the demo was running:
 
 ```
 get_book_provenance("The Fall of Hyperion")
@@ -163,7 +162,7 @@ cp .env.example .env        # then fill in API_DATABASE_URL
 uv run catalogue-api        # http://localhost:8000/docs
 ```
 
-`.env` is read for local runs only and is gitignored. The deployed service does
+`.env` is read for local runs only and is gitignored. A deployed service does
 not use it: its database URL comes from Secret Manager, because a credential set
 as a plain Cloud Run environment variable is readable by anyone with console
 access and appears in `gcloud run services describe`.
@@ -195,9 +194,10 @@ account real. It runs before every deploy too, because a missing secret found
 after an image has been built is the same error discovered at the most
 expensive moment.
 
-Google Cloud Run is implemented and in use. AWS App Runner is implemented and
-unverified. Azure Container Apps has requirements and preflight only. See
-`deploy/README.md` for the six-function contract and what each target needs.
+Google Cloud Run is implemented, and is what the public demo ran on. AWS App
+Runner is implemented and unverified. Azure Container Apps has requirements and
+preflight only. See `deploy/README.md` for the six-function contract and what
+each target needs.
 
 ## Deploying your own
 
@@ -206,7 +206,7 @@ owns no migrations, so it needs a database that already has the pipeline's
 schema and some rows in it.
 
 **1. A database.** Any PostgreSQL 16+ with `pg_trgm` available. Neon's free
-tier is what this runs on.
+tier is what the demo ran on.
 
 **2. The schema.** From
 [book-data-pipeline](https://github.com/ibraheemmawwal/book-data-pipeline), at

@@ -38,9 +38,14 @@ class Settings(BaseSettings):
         # shows up in `gcloud run services describe`.
         env_file=".env",
         env_file_encoding="utf-8",
+        # A validation error quotes the value it rejected, and one of these
+        # values is a password. The field name is enough to fix a mistake.
+        hide_input_in_errors=True,
     )
 
-    database_url: PostgresDsn
+    # Kept out of repr for the same reason: settings get printed by loggers,
+    # debuggers and tracebacks, none of which should carry the password.
+    database_url: PostgresDsn = Field(repr=False)
     # Neon's pooled endpoint does its own pooling, so a large client-side pool
     # multiplies connections rather than reusing them. Cloud Run scales by
     # process; the per-process pool stays deliberately small.
@@ -90,6 +95,13 @@ class Settings(BaseSettings):
     # A pushing server that answers 405 here would simply never deliver, and
     # nothing would fail loudly enough to notice.
     mcp_offer_server_stream: bool = False
+
+    # The public key that lets the "Who says?" page offer TensorPass's free
+    # answers. Public by design: it is written into the page and works only on
+    # the domain it was made for. Empty leaves the chat working for a visitor
+    # who brings their own AI account. The pattern is what makes it safe to
+    # write into HTML.
+    tensorpass_site_key: str = Field(default="", pattern=r"^(tpk_[A-Za-z0-9_-]+)?$")
 
     # The role a caller-supplied SQL query runs as. Set empty only where the
     # role cannot be provisioned; the query then runs with this service's own

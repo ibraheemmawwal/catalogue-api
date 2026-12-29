@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Who says? Book facts, with their sources</title>
+    <meta name="description" content="Ask about a book and see which source gave each fact, and whether the others back it up.">
+    <link rel="icon" href="/page/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/page/page.css">
+    <script src="/page/page.js" type="module"></script>
+  </head>
+  <body data-site-key="{{site_key}}">
+    <header>
+      <h1>Who <mark>says?</mark></h1>
+      <p class="lede">Every book fact came from somewhere. Ask about a book and see which source gave each fact, and whether the others back it up.</p>
+    </header>
+
+    <main>
+      <section aria-labelledby="example-heading">
+        <h2 id="example-heading">Two dates for one book</h2>
+        <p>Sometimes both are right. Sometimes one source is wrong.</p>
+        <div class="examples" id="example-buttons" role="group" aria-label="Choose an example"></div>
+        <div id="example" aria-live="polite"><p>Loading the example…</p></div>
+        <p class="aside" id="example-date"></p>
+      </section>
+
+      <section aria-labelledby="ask-heading">
+        <h2 id="ask-heading">Ask about a book</h2>
+        <div id="ask">
+          <p>The chat searches a catalogue of about 93,000 books and shows the same comparison under its answers.</p>
+          <div class="notice">
+            <h3>Before you open it</h3>
+            <p>The chat is run by <a href="https://tensorpass.app/privacy">TensorPass</a>. Nothing from TensorPass loads until you open it.</p>
+            <ul>
+              <li>Without your own AI account, you may get a few free answers. Your questions then go to an AI provider, which may be in the United States, China or elsewhere and may train on them.</li>
+              <li>To count free answers, TensorPass uses your IP address and a fingerprint of your device.</li>
+              <li>Please leave personal details out of your questions.</li>
+            </ul>
+          </div>
+          <button type="button" id="open-chat">Open the chat</button>
+        </div>
+        <div id="chat"></div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Data from Open Library, Google Books and Project Gutenberg. The catalogue can be wrong, and so can an AI answer.</p>
+      <p><a href="https://github.com/ibraheemmawwal/catalogue-api">Source code</a> <a href="/docs">API documentation</a></p>
+    </footer>
+  </body>
+</html>

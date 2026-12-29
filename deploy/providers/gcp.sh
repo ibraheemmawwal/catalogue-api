@@ -113,7 +113,7 @@ _deploy_flags() {
         # ^@@^ picks a delimiter other than the comma, because the value is a
         # JSON list full of them. It belongs at the front of the *value*: put
         # it before the flag name and gcloud reports an unrecognised argument.
-        --set-env-vars="^@@^API_MCP_ALLOWED_HOSTS=${API_MCP_ALLOWED_HOSTS}"
+        --set-env-vars="^@@^API_MCP_ALLOWED_HOSTS=${API_MCP_ALLOWED_HOSTS}@@API_TENSORPASS_SITE_KEY=${API_TENSORPASS_SITE_KEY}"
     )
 }
 
@@ -129,8 +129,20 @@ provider_deploy_candidate() {
 
     # --no-traffic: the revision exists and is reachable at its tag, while
     # production keeps serving whatever it was already serving.
+    #
+    # Except the first time. Cloud Run refuses --no-traffic for a service that
+    # does not exist yet, and a new service is private until told otherwise,
+    # which would fail the smoke test with 403. There is no production to
+    # protect at that point, so the first candidate takes the traffic. Later
+    # deploys leave access as they find it.
+    local exposure=(--no-traffic)
+    if ! gcloud run services describe "${SERVICE_NAME}" --region "${REGION}" \
+        --project "${PROJECT}" >/dev/null 2>&1; then
+        exposure=(--allow-unauthenticated)
+    fi
+
     if ! gcloud run deploy "${SERVICE_NAME}" --image "${image}" \
-        --tag "${CANDIDATE_TAG}" --no-traffic --quiet "${DEPLOY_FLAGS[@]}" >&2; then
+        --tag "${CANDIDATE_TAG}" "${exposure[@]}" --quiet "${DEPLOY_FLAGS[@]}" >&2; then
         echo "deploy failed for ${image}" >&2
         return 1
     fi

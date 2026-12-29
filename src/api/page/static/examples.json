@@ -1,0 +1,189 @@
+{
+  "recorded": "2026-12-29",
+  "books": [
+    {
+      "book": {
+        "id": 22,
+        "title": "2001",
+        "authors": [
+          "Arthur C. Clarke",
+          "David Maule"
+        ],
+        "isbn13": "9781405882361"
+      },
+      "sources": [
+        "googlebooks",
+        "openlibrary"
+      ],
+      "facts": [
+        {
+          "field": "title",
+          "verdict": "agree",
+          "kept": "2001",
+          "kept_from": [
+            "openlibrary",
+            "googlebooks"
+          ],
+          "said": {
+            "openlibrary": {
+              "value": "2001",
+              "about": "work"
+            },
+            "googlebooks": {
+              "value": "2001",
+              "about": "edition"
+            }
+          }
+        },
+        {
+          "field": "published_year",
+          "verdict": "different_question",
+          "kept": "2008",
+          "kept_from": [
+            "googlebooks"
+          ],
+          "said": {
+            "openlibrary": {
+              "value": "1968",
+              "about": "work"
+            },
+            "googlebooks": {
+              "value": "2008",
+              "about": "edition"
+            }
+          }
+        },
+        {
+          "field": "publisher",
+          "verdict": "agree",
+          "kept": "Longman",
+          "kept_from": [
+            "openlibrary",
+            "googlebooks"
+          ],
+          "said": {
+            "openlibrary": {
+              "value": "Longman, one of 71 listed",
+              "about": "work"
+            },
+            "googlebooks": {
+              "value": "Longman",
+              "about": "edition"
+            }
+          }
+        },
+        {
+          "field": "page_count",
+          "verdict": "different_question",
+          "kept": "90",
+          "kept_from": [
+            "googlebooks"
+          ],
+          "said": {
+            "openlibrary": {
+              "value": "237",
+              "about": "work"
+            },
+            "googlebooks": {
+              "value": "90",
+              "about": "edition"
+            }
+          }
+        }
+      ],
+      "note": "Goodreads is also in this catalogue but is left out of this page."
+    },
+    {
+      "book": {
+        "id": 13738,
+        "title": "Before I Go to Sleep",
+        "authors": [
+          "S.J. Watson",
+          "Steven J. Watson"
+        ],
+        "isbn13": "9781443437691"
+      },
+      "sources": [
+        "googlebooks",
+        "openlibrary"
+      ],
+      "facts": [
+        {
+          "field": "title",
+          "verdict": "agree",
+          "kept": "Before I Go to Sleep",
+          "kept_from": [
+            "openlibrary",
+            "googlebooks"
+          ],
+          "said": {
+            "openlibrary": {
+              "value": "Before I go to sleep",
+              "about": "edition"
+            },
+            "googlebooks": {
+              "value": "Before I Go to Sleep",
+              "about": "edition"
+            }
+          }
+        },
+        {
+          "field": "published_year",
+          "verdict": "conflict",
+          "kept": "2014",
+          "kept_from": [
+            "googlebooks"
+          ],
+          "said": {
+            "openlibrary": {
+              "value": "2013",
+              "about": "edition"
+            },
+            "googlebooks": {
+              "value": "2014-08-18",
+              "about": "edition"
+            }
+          }
+        },
+        {
+          "field": "publisher",
+          "verdict": "agree",
+          "kept": "HarperPerennial",
+          "kept_from": [
+            "openlibrary",
+            "googlebooks"
+          ],
+          "said": {
+            "openlibrary": {
+              "value": "Harper Perennial",
+              "about": "edition"
+            },
+            "googlebooks": {
+              "value": "HarperPerennial",
+              "about": "edition"
+            }
+          }
+        },
+        {
+          "field": "page_count",
+          "verdict": "conflict",
+          "kept": "368",
+          "kept_from": [
+            "googlebooks"
+          ],
+          "said": {
+            "openlibrary": {
+              "value": "360",
+              "about": "edition"
+            },
+            "googlebooks": {
+              "value": "368",
+              "about": "edition"
+            }
+          }
+        }
+      ],
+      "note": "Goodreads is also in this catalogue but is left out of this page."
+    }
+  ]
+}

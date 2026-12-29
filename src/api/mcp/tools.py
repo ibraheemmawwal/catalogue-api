@@ -18,6 +18,7 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from api.config import Settings
+from api.mcp.comparison import compare_sources
 from api.repositories import books as book_repo
 from api.repositories import contested as contested_repo
 from api.repositories import introspection as introspection_repo
@@ -407,76 +408,28 @@ class CatalogueTools:
         )
 
 
-# Fields worth comparing across sources. Each maps to the keys a source's raw
-# payload uses; sources spell the same fact differently, which is half the
-# reason disagreement is worth surfacing at all.
-_COMPARABLE = {
-    "title": ("title",),
-    "published_year": ("published", "first_publish_year", "publish_date", "publishedDate"),
-    "publisher": ("publisher", "publishers"),
-    "page_count": ("page_count", "number_of_pages", "number_of_pages_median", "pageCount"),
-}
-
-# Payload roots to search, in order. Google Books nests every field under
-# volumeInfo, so a flat lookup finds nothing and reports agreement — which is
-# worse than reporting an error, because a confident "the sources agree" is
-# indistinguishable from a real one.
-_PAYLOAD_ROOTS = ("", "volumeInfo")
-
-
-def _readable(payload: dict[str, Any]) -> dict[str, Any]:
-    """Flatten the roots a source might nest its fields under.
-
-    Outer keys win: a field present at the top level is the source's own
-    spelling, not a nested copy.
-    """
-    merged: dict[str, Any] = {}
-    for root in reversed(_PAYLOAD_ROOTS):
-        section = payload if root == "" else payload.get(root)
-        if isinstance(section, dict):
-            merged.update(section)
-    return merged
-
-
 def find_disagreements(sources: list[Any], book: Any) -> list[dict[str, Any]]:
     """Where sources reported different values for the same field.
-
-    Compared against each source's *raw payload*, not the merged record — the
-    merged record agrees with itself by construction, so comparing it would
-    report harmony that was never there.
 
     Reported rather than resolved. One of these sources is an unofficial scrape
     that is demonstrably wrong about at least one ISBN, so a disagreement is
     information the caller should see, not an error to hide.
+
+    Values that differ only because one source described the work and another
+    an edition are still listed, with ``about`` saying which is which.
     """
     disagreements: list[dict[str, Any]] = []
-
-    for field, keys in _COMPARABLE.items():
-        reported: dict[str, str] = {}
-        for source in sources:
-            raw = source.raw_payload or {}
-            if not isinstance(raw, dict):
-                continue
-            payload = _readable(raw)
-            for key in keys:
-                value = payload.get(key)
-                if value in (None, "", []):
-                    continue
-                if isinstance(value, list):
-                    value = value[0] if value else None
-                if value is not None:
-                    reported[source.source] = str(value).strip()
-                break
-
-        distinct = {value.lower() for value in reported.values()}
-        if len(distinct) > 1:
-            kept = getattr(book, field, None)
-            disagreements.append(
-                {
-                    "field": field,
-                    "reported": reported,
-                    "kept": str(kept) if kept is not None else None,
-                }
-            )
+    for compared in compare_sources(sources):
+        if compared.verdict not in ("conflict", "different_question"):
+            continue
+        kept = getattr(book, compared.field, None)
+        entry: dict[str, Any] = {
+            "field": compared.field,
+            "reported": {source: claim.value for source, claim in compared.claims.items()},
+            "kept": str(kept) if kept is not None else None,
+        }
+        if compared.verdict == "different_question":
+            entry["about"] = {source: claim.about for source, claim in compared.claims.items()}
+        disagreements.append(entry)
 
     return disagreements

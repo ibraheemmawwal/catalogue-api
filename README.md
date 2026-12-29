@@ -48,19 +48,52 @@ first request after a quiet spell takes a few seconds. Subsequent ones are fast.
 | `describe_schema` | "What can I query?" |
 | `run_sql` | "How many books per decade?" — anything the tools above cannot express |
 
-A real answer, recorded while the demo was running:
+A real answer, from the catalogue on 29 December 2026:
 
 ```
 get_book_provenance("The Fall of Hyperion")
   sources: goodreads, googlebooks, openlibrary
-  published_year:  googlebooks "1990-02-01"  vs  openlibrary "1990"   -> kept 1990
-  title:           goodreads "…(Hyperion Cantos, #2)"                 -> kept "The Fall of Hyperion"
+  title:       goodreads "…(Hyperion Cantos, #2)"                     -> kept "The Fall of Hyperion"
+  page_count:  googlebooks 530 (edition)  vs  openlibrary 561 (work)  -> kept 530
 ```
+
+"1990" and "1990-02-01" are one answer, so the year is not listed. The page
+counts are, but labelled: Open Library gave a median across every edition and
+Google Books counted one, so both can be right.
 
 Disagreements are reported, not resolved. The sources are not equally reliable
 — one is an unofficial scrape used only to adjudicate records where the
 documented sources already conflict — so a conflict is information the caller
 should see rather than something to hide behind a single confident value.
+
+### The "Who says?" page
+
+The service's front page, at `/`, asks the same question for people who do not
+have an agent. It draws a book as a table: a row per fact, a column per source,
+and a marker on the value the catalogue kept. Each fact is one of *they agree*,
+*they conflict*, *both can be right* or *only one source*.
+
+Below it is a chat, using [AI Connect](https://github.com/tensorpass/aiconnect),
+that answers on the visitor's own AI account. It reads a second MCP server at
+`/mcp/page`, over the same engine and the same comparison:
+
+- **Three book tools and no SQL.** `search_books`, `compare_book_sources` and
+  `list_conflicting_books`.
+- **No Goodreads.** It is an unofficial scrape, so its values are dropped before
+  a result is built. Anything in a tool result is something a model can repeat.
+- **Nothing third-party loads with the page.** The chat's script is fetched,
+  pinned by hash, when a visitor opens the chat, below a notice of where their
+  questions go. The worked examples are recorded, so looking costs no database
+  connection.
+
+Of the 625 books that at least two of the page's sources describe, 181 have a
+real conflict. A first count, which compared every value as text, called nearly
+all of them disputed: it was setting the year a novel first appeared against the
+year one paperback was printed.
+
+`API_TENSORPASS_SITE_KEY` turns on free answers for visitors with no AI account.
+It is a public key tied to one domain. Without it the chat still works for
+anyone who connects an account.
 
 ### Letting an agent write SQL
 

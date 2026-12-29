@@ -118,6 +118,39 @@ class TestDisagreement:
         assert {f["field"] for f in found} == {"title", "page_count"}
 
 
+class TestDifferentQuestions:
+    def test_a_work_and_an_edition_are_labelled(self) -> None:
+        # Still listed, since the values do differ, but no longer presented as
+        # one source contradicting another.
+        found = find_disagreements(
+            [
+                source("openlibrary", first_publish_year=1968),
+                source("googlebooks", publishedDate="2008"),
+            ],
+            book(),
+        )
+
+        assert found[0]["about"] == {"openlibrary": "work", "googlebooks": "edition"}
+
+    def test_a_plain_conflict_carries_no_label(self) -> None:
+        found = find_disagreements(
+            [source("goodreads", title="A"), source("openlibrary", title="B")], book()
+        )
+
+        assert "about" not in found[0]
+
+    def test_a_date_and_its_year_are_not_a_disagreement(self) -> None:
+        found = find_disagreements(
+            [
+                source("openlibrary", publish_date="1990"),
+                source("googlebooks", publishedDate="1990-02-01"),
+            ],
+            book(),
+        )
+
+        assert found == []
+
+
 class TestRobustness:
     def test_a_non_dict_payload_is_skipped(self) -> None:
         # raw_payload is JSONB; nothing guarantees an object at this layer.

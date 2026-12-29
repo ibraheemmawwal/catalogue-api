@@ -85,6 +85,46 @@ async def check_mcp(base: str, checks: Checks) -> None:
         checks.check("MCP handshake completes", False, f"{type(error).__name__}: {error}"[:90])
 
 
+async def check_page(client: httpx.AsyncClient, base: str, checks: Checks) -> None:
+    """The page renders, and its tools answer without the source it leaves out."""
+    page = await client.get("/")
+    checks.check("the page renders", page.status_code == 200 and "Who <mark>says?" in page.text)
+    checks.check("the page has no unfilled placeholder", "{{" not in page.text)
+    for name in ("page.js", "evidence.js", "page.css", "examples.json"):
+        asset = await client.get(f"/page/{name}")
+        checks.check(f"/page/{name} is served", asset.status_code == 200)
+
+    try:
+        async with (
+            streamable_http_client(f"{base}/mcp/page") as (read, write),
+            ClientSession(read, write) as session,
+        ):
+            await session.initialize()
+            names = {tool.name for tool in (await session.list_tools()).tools}
+            checks.check(
+                "the page's chat gets book tools only",
+                names == {"search_books", "compare_book_sources", "list_conflicting_books"},
+                ", ".join(sorted(names)),
+            )
+            listed = (
+                await session.call_tool("list_conflicting_books", {"limit": 1})
+            ).structured_content or {}
+            checks.check("the page finds a conflict", bool(listed.get("books")))
+            if listed.get("books"):
+                compared = (
+                    await session.call_tool(
+                        "compare_book_sources", {"book_id": listed["books"][0]["id"]}
+                    )
+                ).structured_content or {}
+                checks.check(
+                    "a comparison has facts and no Goodreads column",
+                    bool(compared.get("facts"))
+                    and all("goodreads" not in fact["said"] for fact in compared["facts"]),
+                )
+    except Exception as error:
+        checks.check("the page's tools answer", False, f"{type(error).__name__}: {error}"[:90])
+
+
 async def main(base: str) -> int:
     checks = Checks()
 
@@ -125,6 +165,8 @@ async def main(base: str) -> int:
                     "the second page does not repeat the first",
                     second.status_code == 200 and not (second_ids & first_ids),
                 )
+
+        await check_page(client, base, checks)
 
         search = await client.get("/v1/books/search", params={"q": "the"})
         checks.check(

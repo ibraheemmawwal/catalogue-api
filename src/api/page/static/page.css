@@ -1,0 +1,132 @@
+:root {
+  color-scheme: light;
+  --paper: #f2f5f7;
+  --sheet: #ffffff;
+  --ink: #12202c;
+  --quiet: #52616e;
+  --line: #c9d2d9;
+  --kept: #ffe45c;
+  --agree: #17643f;
+  --conflict: #ad2015;
+  --both: #1f4f91;
+
+  --aic-font: inherit;
+  --aic-ink: var(--ink);
+  --aic-muted: var(--quiet);
+  --aic-surface: var(--sheet);
+  --aic-ground: var(--paper);
+  --aic-border: var(--line);
+  --aic-accent: var(--ink);
+  --aic-accent-ink: #ffffff;
+  --aic-focus: var(--both);
+  --aic-radius: 4px;
+  --aic-inline-height: min(44rem, 85vh);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0 auto;
+  padding: clamp(1.5rem, 5vw, 4rem) clamp(1rem, 4vw, 2.5rem);
+  max-width: 62rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.0625rem/1.55 "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+h1, h2, h3, p { margin: 0; text-wrap: pretty; }
+
+h1 {
+  font-size: clamp(3.5rem, 15vw, 8.5rem);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 0.92;
+}
+
+h2 { font-size: clamp(1.5rem, 4vw, 2rem); letter-spacing: -0.02em; line-height: 1.15; }
+h3 { font-size: 1rem; }
+
+/* The marker means one thing on this page: the answer the catalogue kept. */
+mark {
+  padding: 0 0.14em;
+  background: linear-gradient(transparent 12%, var(--kept) 12% 88%, transparent 88%);
+  color: inherit;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+a { color: var(--both); text-underline-offset: 0.15em; }
+:focus-visible { outline: 3px solid var(--both); outline-offset: 2px; }
+
+.lede { margin-top: 1.5rem; max-width: 34ch; font-size: clamp(1.2rem, 3vw, 1.5rem); line-height: 1.35; }
+section { margin-top: clamp(3rem, 8vw, 5.5rem); }
+section > h2 + p, #ask > p { margin-top: 0.5rem; max-width: 62ch; }
+.aside { margin-top: 0.75rem; color: var(--quiet); font-size: 0.9375rem; }
+
+button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover { background: var(--sheet); }
+button[aria-pressed="true"], #open-chat { background: var(--ink); color: #ffffff; }
+#open-chat { margin-top: 1.25rem; font-weight: 700; }
+
+.examples { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.25rem 0; }
+
+.notice { margin-top: 1.25rem; padding-left: 1rem; border-left: 3px solid var(--line); max-width: 62ch; }
+.notice p, .notice ul { margin-top: 0.4rem; }
+.notice ul { margin-bottom: 0; padding-left: 1.1rem; }
+.notice li + li { margin-top: 0.3rem; }
+
+/* The comparison, on the page and under the chat's answers. */
+.evidence {
+  margin: 0;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--sheet);
+  color: var(--ink);
+  font: 1rem/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+.evidence + .evidence { margin-top: 1rem; }
+.evidence h3 { font-size: 1.25rem; line-height: 1.25; }
+.evidence .who { color: var(--quiet); font-size: 0.9375rem; }
+.evidence .finding { margin-top: 0.75rem; max-width: 58ch; }
+.evidence table { width: 100%; margin-top: 1rem; border-collapse: collapse; table-layout: fixed; }
+.evidence th, .evidence td {
+  padding: 0.7rem 0.75rem 0.7rem 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.evidence thead th { border-top: 0; padding-top: 0; font-size: 0.875rem; color: var(--quiet); font-weight: 400; }
+.evidence tbody th { font-weight: 700; }
+.evidence small { display: block; margin-top: 0.1rem; font-size: 0.875rem; font-weight: 400; color: var(--quiet); }
+.evidence small.agree { color: var(--agree); }
+.evidence small.conflict { color: var(--conflict); }
+.evidence small.different_question { color: var(--both); }
+.evidence .aside { margin-top: 0.75rem; }
+
+#chat:not(:empty) { margin-top: 1.25rem; }
+
+footer {
+  margin-top: clamp(3rem, 8vw, 5.5rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  color: var(--quiet);
+  font-size: 0.9375rem;
+}
+footer p + p { margin-top: 0.5rem; }
+footer a { margin-right: 1.25rem; }
+
+@media (max-width: 30rem) {
+  .evidence { font-size: 0.9375rem; }
+  .evidence th, .evidence td { padding-right: 0.5rem; }
+}

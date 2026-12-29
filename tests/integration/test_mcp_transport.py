@@ -57,9 +57,9 @@ async def serving(database_url: str) -> AsyncIterator[str]:
 
 
 @asynccontextmanager
-async def session_at(base: str) -> AsyncIterator[ClientSession]:
+async def session_at(base: str, path: str = "/mcp") -> AsyncIterator[ClientSession]:
     async with (
-        streamable_http_client(f"{base}/mcp") as (read, write),
+        streamable_http_client(f"{base}{path}") as (read, write),
         ClientSession(read, write) as session,
     ):
         await session.initialize()
@@ -95,6 +95,63 @@ class TestWhereItIsMounted:
         assert missing.status_code == 404
         # The problem-shaped handler, not the MCP sub-app's error.
         assert missing.headers["content-type"].startswith("application/problem+json")
+
+
+class TestThePageServer:
+    """A second server under the first one's prefix."""
+
+    async def test_it_offers_book_tools_and_no_sql(
+        self, seeded: Any, api_database_url: str
+    ) -> None:
+        async with serving(api_database_url) as base, session_at(base, "/mcp/page") as session:
+            names = {tool.name for tool in (await session.list_tools()).tools}
+
+        assert names == {"search_books", "compare_book_sources", "list_conflicting_books"}
+
+    async def test_a_book_can_be_found_and_compared(
+        self, seeded: Any, api_database_url: str
+    ) -> None:
+        book_id = await seeded.book("Dune", isbn13="9780553380163", year=1965)
+        await seeded.source(book_id, "openlibrary")
+        await seeded.source(book_id, "goodreads")
+
+        async with serving(api_database_url) as base, session_at(base, "/mcp/page") as session:
+            found = await session.call_tool("search_books", {"query": "dune"})
+            compared = await session.call_tool("compare_book_sources", {"book_id": book_id})
+            listed = await session.call_tool("list_conflicting_books", {})
+
+        assert found.structured_content["matches"][0]["id"] == book_id
+        assert compared.structured_content["sources"] == ["openlibrary"]
+        assert listed.structured_content["books"] == []
+
+    async def test_a_browser_on_this_site_is_answered_and_another_is_not(
+        self, seeded: Any, api_database_url: str
+    ) -> None:
+        """Only browsers send Origin, so no other test here would notice.
+
+        The setting used to be "*", which the SDK compares literally: every
+        browser was refused with 403 while every other client worked.
+        """
+        body = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
+        async with serving(api_database_url) as base, httpx.AsyncClient() as client:
+            own = await client.post(
+                f"{base}/mcp/page", json=body, headers={**MCP_HEADERS, "Origin": base}
+            )
+            other = await client.post(
+                f"{base}/mcp/page",
+                json=body,
+                headers={**MCP_HEADERS, "Origin": "https://elsewhere.example"},
+            )
+
+        assert own.status_code != 403, own.text
+        assert other.status_code == 403
+
+    async def test_it_holds_no_stream_open(self, seeded: Any, api_database_url: str) -> None:
+        # The setting that once cost $54 a month, on the second mount too.
+        async with serving(api_database_url) as base, httpx.AsyncClient() as client:
+            response = await client.get(f"{base}/mcp/page", headers=MCP_HEADERS)
+
+        assert response.status_code == 405
 
 
 class TestAnIllFormedRequest:

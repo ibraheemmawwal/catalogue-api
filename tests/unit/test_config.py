@@ -34,6 +34,23 @@ class TestDatabaseUrl:
             Settings()  # type: ignore[call-arg]
 
 
+class TestThePasswordStaysOut:
+    """A printed settings object or a startup error ends up in logs."""
+
+    def test_of_repr(self) -> None:
+        settings = Settings(database_url="postgresql://u:hunter2@host/db")  # type: ignore[arg-type]
+
+        assert "hunter2" not in repr(settings)
+        assert "hunter2" not in str(settings)
+
+    def test_of_a_validation_error(self) -> None:
+        with pytest.raises(ValidationError) as caught:
+            Settings(database_url="mysql://u:hunter2@host/db")  # type: ignore[arg-type]
+
+        assert "database_url" in str(caught.value)
+        assert "hunter2" not in str(caught.value)
+
+
 class TestUnknownVariables:
     def test_a_misspelled_variable_is_fatal(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """The failure this guard exists for.

@@ -55,7 +55,10 @@ async def payloads_for(connection: AsyncConnection, book_ids: list[int]) -> dict
             SELECT book_id, source, raw_payload
             FROM book_sources
             WHERE book_id = ANY(:book_ids)
-            ORDER BY book_id, source
+            -- Newest first within a source, matching provenance.sources_for: a
+            -- source can hold two records for one book and the comparison takes
+            -- the first, so a different order here is a different answer there.
+            ORDER BY book_id, last_seen_at DESC, source, source_id
             """
         ),
         {"book_ids": book_ids},

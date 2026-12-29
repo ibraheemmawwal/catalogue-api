@@ -86,7 +86,8 @@ worth calling before presenting a fact the user will act on.
 Disagreements are reported rather than resolved: each one names the field, what
 each source said, and which value the catalogue kept. Sources are not equally
 reliable — one is an unofficial scrape — so a disagreement is information, not
-an error.
+an error. When an entry carries `about`, the sources answered different
+questions, one for the work and one for a single edition, and both can be right.
 """
 
 LIST_CONTESTED_BOOKS = """\
@@ -134,4 +135,46 @@ Call this when a question depends on whether the data can support an answer —
 before aggregating, comparing across years, or concluding that something is
 absent. A missing field means no source supplied it, which is different from
 the value being known to be zero.
+"""
+
+
+PAGE_INSTRUCTIONS = """\
+These tools read a book catalogue that remembers which source supplied each
+fact. Find a book with search_books, then call compare_book_sources with its id
+to see what each source said.
+"""
+
+FIND_BOOKS = """\
+Find a book by its title, its author, or both.
+
+Call this first, whenever the user names a book, to get the id that
+compare_book_sources needs. Exact titles come first, then the closest ones. The
+catalogue often holds several editions of a title; each match names the sources
+that describe it, and one with two or more is the one worth comparing.
+"""
+
+COMPARE_BOOK_SOURCES = """\
+Show what each source said about one book's title, year, publisher and page
+count, and which value the catalogue kept.
+
+Call this once you have an id from search_books, for any question about a
+specific book's facts or who supplied them.
+
+Each fact has a verdict. `agree`: the sources say the same thing. `conflict`:
+they answered the same question differently. `different_question`: one described
+the work across all its editions and another described a single edition, so both
+can be right and it should not be presented as a disagreement. `single_source`:
+only one source reported it, so nothing confirms it.
+
+The page draws these results as a table under the answer.
+"""
+
+LIST_CONFLICTING_BOOKS = """\
+List books whose sources gave conflicting answers to the same question.
+
+Call this when the user wants an example, or asks which books the sources
+disagree about. Follow it with compare_book_sources to show one of them.
+
+It checks a sample of the books that several sources report on, not the whole
+catalogue, so the count describes the sample.
 """
